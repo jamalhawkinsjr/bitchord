@@ -58,6 +58,7 @@ final class NowPlayingController {
     /// the main thread for most of a second on a skip.
     private var info: [String: Any]?
     private var publishWaiting = false
+    private var publishGeneration: UInt64 = 0
     /// URL that `artwork` was built from — not the in-flight request.
     private var artworkURL: String?
     private var lastRequestedURL: String?
@@ -187,8 +188,10 @@ final class NowPlayingController {
                           canNext: canNext, canPrevious: canPrevious, canSeek: canSeek,
                           isExplicit: isExplicit, canvasURL: canvasURL, canvasFallbackURL: canvasFallbackURL,
                           canvasSquareURL: canvasSquareURL, canvasBackdropURL: canvasBackdropURL)
+            return
         }
 #endif
+        updateCommands(canNext: canNext, canPrevious: canPrevious, canSeek: canSeek)
     }
 
     func update(id: String, title: String, artist: String, duration: Double,
@@ -222,13 +225,16 @@ final class NowPlayingController {
             MPMediaItemPropertyArtist: artist,
             MPMediaItemPropertyPlaybackDuration: duration,
             MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? Double(PlatformSettings.shared.getFloat(key: "playback_speed", default: 1)) : 0.0,
+            MPNowPlayingInfoPropertyDefaultPlaybackRate: 1.0,
             MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue,
         ]
         if let explicit = self.isExplicit { info[MPMediaItemPropertyIsExplicit] = NSNumber(value: explicit) }
         if let position {
             info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = position
-        } else if let old = self.info?[MPNowPlayingInfoPropertyElapsedPlaybackTime] {
+        } else if !trackChanged, let old = self.info?[MPNowPlayingInfoPropertyElapsedPlaybackTime] {
             info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = old
+        } else {
+            info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = 0.0
         }
         if lastRequestedURL != thumbnailUrl { lastRequestedURL = nil }
         if let item = artworkFromBytes(artworkData) {
@@ -366,6 +372,7 @@ final class NowPlayingController {
 
     func update(position: Double) {
         told = nil
+        lastPosition = position
 #if os(iOS)
         if #available(iOS 27, *), let model = modern as? ModernNowPlaying {
             model.updatePosition(position)
@@ -379,37 +386,55 @@ final class NowPlayingController {
 
     func updateRate(_ rate: Double, position: Double? = nil) {
         told = nil
+        lastIsPlaying = rate > 0
+        if let position { lastPosition = position }
 #if os(iOS)
         if #available(iOS 27, *), let model = modern as? ModernNowPlaying {
             model.updateRate(rate, position: position)
             return
         }
 #endif
-        guard var info else { return }
-        info[MPNowPlayingInfoPropertyPlaybackRate] = rate
-        if let position {
-            info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = position
+        if var info {
+            info[MPNowPlayingInfoPropertyPlaybackRate] = rate
+            if let position {
+                info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = position
+            }
+            publish(info)
+        } else if hasPublishedMetadata, let key = metadataKey {
+            update(id: key, title: lastTitle, artist: lastArtist, duration: lastDuration,
+                   artworkData: lastArtworkData, thumbnailUrl: lastThumbnailUrl,
+                   isPlaying: rate > 0, position: position ?? lastPosition)
         }
-        publish(info)
     }
 
     /// Hands the system the newest description. Starting a song updates it
     /// several times within a few milliseconds, and the system converts the
     /// cover again for each one it is given, so it is given the last.
-    private func publish(_ info: [String: Any]) {
+    private func publish(_ info: [String: Any], immediately: Bool = false) {
         self.info = info
+        if immediately {
+            publishGeneration &+= 1
+            publishWaiting = false
+            applyNowPlayingInfo(info)
+            return
+        }
         guard !publishWaiting else { return }
         publishWaiting = true
+        let generation = publishGeneration
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
-            guard let self else { return }
+            guard let self, self.publishGeneration == generation else { return }
             self.publishWaiting = false
             guard let info = self.info else { return }
-            let center = MPNowPlayingInfoCenter.default()
-            center.nowPlayingInfo = info
-#if os(macOS)
-            center.playbackState = (info[MPNowPlayingInfoPropertyPlaybackRate] as? Double ?? 0) > 0 ? .playing : .paused
-#endif
+            self.applyNowPlayingInfo(info)
         }
+    }
+
+    private func applyNowPlayingInfo(_ info: [String: Any]) {
+        let center = MPNowPlayingInfoCenter.default()
+        center.nowPlayingInfo = info
+#if os(macOS)
+        center.playbackState = (info[MPNowPlayingInfoPropertyPlaybackRate] as? Double ?? 0) > 0 ? .playing : .paused
+#endif
     }
 
     /// Called after audio activation and engine playback have succeeded.
@@ -426,6 +451,22 @@ final class NowPlayingController {
 #if os(iOS)
         if #available(iOS 27, *), let model = modern as? ModernNowPlaying {
             model.requestPrimaryIfPossible(reason: reason)
+            return
+        }
+        // On iOS < 27, re-assert remote control reception and flush Now Playing
+        // metadata immediately after activation, AirPlay route changes,
+        // foreground returns, or mixing-mode switches so AirPlay, Lock Screen,
+        // Control Center, and Dynamic Island stay attached to this player.
+        UIApplication.shared.beginReceivingRemoteControlEvents()
+        if let info = self.info {
+            publish(info, immediately: true)
+        } else if hasPublishedMetadata, let key = metadataKey {
+            update(id: key, title: lastTitle, artist: lastArtist, duration: lastDuration,
+                   artworkData: lastArtworkData, thumbnailUrl: lastThumbnailUrl,
+                   isPlaying: lastIsPlaying, position: lastPosition)
+            if let info = self.info {
+                publish(info, immediately: true)
+            }
         }
 #endif
     }
@@ -457,6 +498,8 @@ final class NowPlayingController {
             return
         }
 #endif
+        publishGeneration &+= 1
+        publishWaiting = false
         lastRequestedURL = nil
         isExplicit = nil
         canvasURL = nil

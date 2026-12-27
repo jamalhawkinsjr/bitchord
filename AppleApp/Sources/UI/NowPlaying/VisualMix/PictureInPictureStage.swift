@@ -845,6 +845,7 @@ private final class CoverPicture: VisualMixSource {
             player.volume = 0
             player.actionAtItemEnd = .none
             player.preventsDisplaySleepDuringVideoPlayback = false
+            player.allowsExternalPlayback = false
             // The window is mostly looked at from other apps.
             player.audiovisualBackgroundPlaybackPolicy = .continuesIfPossible
             self.looping = NotificationCenter.default.addObserver(

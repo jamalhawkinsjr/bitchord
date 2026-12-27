@@ -103,6 +103,42 @@ enum AudioSessionManager {
         }
     }
 
+    #if os(iOS)
+    private static func desiredConfiguration() -> (options: AVAudioSession.CategoryOptions, policy: AVAudioSession.RouteSharingPolicy) {
+        // Exclusive playback with `.longFormAudio` is required for AirPlay 2
+        // long-form routing, Control Center / Lock Screen Now Playing, and
+        // native Dynamic Island playback controls. Opting into mixing switches
+        // back to `.default` because `.longFormAudio` rejects `.mixWithOthers`
+        // with OSStatus -50.
+        let mixing = PlatformSettings.shared.getBoolean(
+            key: "mix_with_other_audio", default: false
+        )
+        let options: AVAudioSession.CategoryOptions = mixing ? [.mixWithOthers] : []
+        let policy: AVAudioSession.RouteSharingPolicy = mixing ? .default : .longFormAudio
+        return (options, policy)
+    }
+
+    /// Configures the playback category and route-sharing policy without
+    /// activating the session, so AirPlay (`AVRoutePickerView`) recognizes
+    /// BitChord as a long-form audio app before playback begins and without
+    /// interrupting other apps' audio.
+    static func configureCategoryIfNeeded() {
+        sessionQueue.async {
+            let session = AVAudioSession.sharedInstance()
+            let (options, policy) = desiredConfiguration()
+            guard session.category != .playback || session.mode != .default
+                || session.categoryOptions != options || session.routeSharingPolicy != policy
+            else { return }
+            do {
+                try session.setCategory(.playback, mode: .default, policy: policy, options: options)
+                record("category configured")
+            } catch {
+                record("category configuration failed: \(error)")
+            }
+        }
+    }
+    #endif
+
     private static func activateSynchronously(preferredSampleRate: Double?) throws -> Format? {
 #if os(iOS)
         let session = AVAudioSession.sharedInstance()
@@ -110,14 +146,7 @@ enum AudioSessionManager {
             try readiness.activate {
                 // Playback already supports AirPlay and Bluetooth A2DP without
                 // the category options intended for play-and-record sessions.
-                let mixing = PlatformSettings.shared.getBoolean(
-                    key: "mix_with_other_audio", default: true
-                )
-                let options: AVAudioSession.CategoryOptions = mixing ? [.mixWithOthers] : []
-                // Long-form routing rejects mixWithOthers with OSStatus -50.
-                // Use the default routing policy when the user wants mixing;
-                // playback still supports AirPlay and Bluetooth with that policy.
-                let policy: AVAudioSession.RouteSharingPolicy = mixing ? .default : .longFormAudio
+                let (options, policy) = desiredConfiguration()
                 if session.category != .playback || session.mode != .default || session.categoryOptions != options || session.routeSharingPolicy != policy {
                     try session.setCategory(.playback, mode: .default, policy: policy, options: options)
                 }

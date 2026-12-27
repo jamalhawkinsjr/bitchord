@@ -295,6 +295,9 @@ final class CanvasVideoView: PlatformCanvasView {
         player.volume = 0
         player.preventsDisplaySleepDuringVideoPlayback = false
         player.audiovisualBackgroundPlaybackPolicy = .pauses
+        // Keep muted Canvas loops off AirPlay external playback so they never
+        // hijack an AirPlay audio route or trigger spurious route changes.
+        player.allowsExternalPlayback = false
         playerLayer.player = player
         playerLayer.opacity = 0
         // Readiness belongs to the layer, not the item: loop iterations swap

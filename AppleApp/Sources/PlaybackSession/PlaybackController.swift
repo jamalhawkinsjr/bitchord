@@ -304,7 +304,7 @@ final class PlaybackController {
     var isBuffering: Bool { state == .buffering }
 #if os(iOS)
     private(set) var mixWithOtherAudio = PlatformSettings.shared.getBoolean(
-        key: "mix_with_other_audio", default: true
+        key: "mix_with_other_audio", default: false
     )
     private var mixingPreferenceGeneration: UInt64 = 0
 
@@ -315,7 +315,10 @@ final class PlaybackController {
         PlatformSettings.shared.putBoolean(key: "mix_with_other_audio", value: enabled)
         mixingPreferenceGeneration &+= 1
         nowPlaying.audioSessionUnavailable()
-        guard started, isPlaying || isBuffering || AudioSessionManager.isActive else { return }
+        guard started, isPlaying || isBuffering || AudioSessionManager.isActive else {
+            AudioSessionManager.configureCategoryIfNeeded()
+            return
+        }
         let preference = mixingPreferenceGeneration
         let selection = playGeneration
         let intent = resumeGeneration
@@ -846,6 +849,12 @@ final class PlaybackController {
         // Activating from `init` raced the engine start — two detached tasks
         // with nothing ordering them — and a RemoteIO unit built before the
         // session was up never gets pulled, so the track played in silence.
+        // Configuring only the category/policy (without activating) lets
+        // AirPlay's AVRoutePickerView recognize BitChord as a long-form audio
+        // app immediately without interrupting other playing apps.
+        #if os(iOS)
+        AudioSessionManager.configureCategoryIfNeeded()
+        #endif
         QualityUpgrade.forgetLastSession()
         restoreSession()
         let token = PlatformSettings.shared.getSecret(key: "discord_token") ?? ""

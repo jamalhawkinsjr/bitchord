@@ -1093,6 +1093,7 @@ private struct AirPlayOutputRow: View {
 private struct SystemRoutePickerView: UIViewRepresentable {
     func makeUIView(context: Context) -> AVRoutePickerView {
         let view = AVRoutePickerView()
+        view.prioritizesVideoDevices = false
         view.activeTintColor = Theme.accentPlatformColor
         return view
     }

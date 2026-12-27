@@ -9,7 +9,7 @@ YouTube Music, your own library, DJ-style Automix and Hi-Res playback.
 
 <br>
 
-[![Release](https://img.shields.io/github/v/release/bagumamartin/BitChord?style=for-the-badge&label=release&color=2F81F7)](https://github.com/bagumamartin/BitChord/releases/latest)
+[![Release](https://img.shields.io/github/v/release/jamalhawkinsjr/bitchord?style=for-the-badge&label=release&color=2F81F7)](https://github.com/jamalhawkinsjr/bitchord/releases/latest)
 [![License](https://img.shields.io/badge/license-GPL--3.0-E8743B?style=for-the-badge)](LICENSE)
 [![Platforms](https://img.shields.io/badge/macOS_15+_·_iOS_18+-F5263F?style=for-the-badge)](#download)
 
@@ -27,26 +27,26 @@ YouTube Music, your own library, DJ-style Automix and Hi-Res playback.
 </div>
 
 > [!IMPORTANT]
-> This is an unofficial Apple-platform port of [BitChord](https://github.com/kushagrasinghx/BitChord) by [Kushagra Singh](https://github.com/kushagrasinghx). It is not affiliated with, endorsed by, or connected to YouTube or Google in any way. Use it at your own discretion.
+> This repository is a maintained fork of [BitChord for Apple](https://github.com/bagumamartin/BitChord) by Martin BAGUMA, which is an unofficial Apple-platform port of [BitChord](https://github.com/kushagrasinghx/BitChord) by [Kushagra Singh](https://github.com/kushagrasinghx). It is not affiliated with, endorsed by, or connected to YouTube or Google in any way. Use it at your own discretion.
 
 ## Download
 
 <div align="center">
 
-<a href="https://github.com/bagumamartin/BitChord/releases/latest"><img src="artwork/readme/download-mac.svg" alt="Download for macOS" height="68"></a>&nbsp;&nbsp;
-<a href="https://github.com/bagumamartin/BitChord/releases/latest"><img src="artwork/readme/download-ios.svg" alt="Download for iPhone and iPad" height="68"></a>
+<a href="https://github.com/jamalhawkinsjr/bitchord/releases/latest"><img src="artwork/readme/download-mac.svg" alt="Download for macOS" height="68"></a>&nbsp;&nbsp;
+<a href="https://github.com/jamalhawkinsjr/bitchord/releases/latest"><img src="artwork/readme/download-ios.svg" alt="Download for iPhone and iPad" height="68"></a>
 
-<sub><b>Mac:</b> DMG for macOS 15 or later, one for Apple Silicon and one for Intel, with in-app updates &nbsp;·&nbsp; <b>iPhone & iPad:</b> unsigned IPA for iOS and iPadOS 18 or later</sub>
+<sub><b>Mac:</b> DMG for macOS 15 or later, one for Apple Silicon and one for Intel &nbsp;·&nbsp; <b>iPhone & iPad:</b> unsigned IPA for iOS and iPadOS 18 or later</sub>
 
 </div>
 
-The installers are on the [latest release](https://github.com/bagumamartin/BitChord/releases/latest), alongside `SHA256.txt` and `release.json` with their checksums. Release builds are not signed by a developer or notarized; [Install](#install) shows how to open them. On a Mac, download the DMG ending in `mac-arm64` for Apple Silicon or `mac-intel` for Intel; **About This Mac** in the Apple menu shows which you have.
+The installers are on the [latest release](https://github.com/jamalhawkinsjr/bitchord/releases/latest), alongside `SHA256.txt` and `release.json` with their checksums. Release builds are not signed by a developer or notarized; [Install](#install) shows how to open them. On a Mac, download the DMG ending in `mac-arm64` for Apple Silicon or `mac-intel` for Intel; **About This Mac** in the Apple menu shows which you have.
 
 ## Features
 
 ### Listening
 - **YouTube Music** search, browsing and playback, with optional Google sign-in. Accounts with several YouTube channels can switch profiles in Settings.
-- **Your own music, too:** configurable sources and source modules, local music files, and WebDAV libraries.
+- **Your own music, too:** configurable sources and source modules, local music files, SMB network shares, and WebDAV libraries.
 - **Library search** filters your signed-in library and the music on your device as you type, without network requests.
 - **Downloads** for offline listening, with per-song progress, and covers kept for offline use.
 
@@ -60,10 +60,11 @@ The installers are on the [latest release](https://github.com/bagumamartin/BitCh
 - Beat and downbeat analysis runs on the **Neural Engine through Core ML**, with optional vocal-clash detection. The models are optional downloads; Automix keeps a fallback without them.
 
 ### Lyrics
-- Lyrics from several providers, **word-synced** where a source supplies them, with an Apple-style animation.
+- Lyrics from several providers, **word-synced** where a source supplies them, with an Apple-style animation and optional on-device Word Timing.
 
 ### Made for Apple platforms
-- **SwiftUI** on Mac, iPhone and iPad, with the system's adaptable sidebar on iPad, back and forward history, and widgets.
+- **SwiftUI** on Mac, iPhone and iPad, with the system's adaptable sidebar on iPad, back and forward history, Home Screen widgets, and Control Center controls.
+- **Full iOS Now Playing, AirPlay 2 & Dynamic Island integration:** uses an exclusive `.playback` session with `.longFormAudio` route sharing by default so BitChord appears reliably in AirPlay, Control Center, Lock Screen, and Dynamic Island — complete with track title, artist, **album name**, artwork, and transport controls (across iOS 18, iOS 26, and iOS 27).
 - **In-app updates** on Mac through Sparkle.
 
 ### Together
@@ -76,7 +77,7 @@ Features that depend on external services, sources, audio routes or optional mod
 
 ### Mac
 
-1. Download the DMG for your Mac (`mac-arm64` for Apple Silicon, `mac-intel` for Intel) from the [latest release](https://github.com/bagumamartin/BitChord/releases/latest), open it, and drag BitChord to Applications.
+1. Download the DMG for your Mac (`mac-arm64` for Apple Silicon, `mac-intel` for Intel) from the [latest release](https://github.com/jamalhawkinsjr/bitchord/releases/latest), open it, and drag BitChord to Applications.
 2. The DMG is ad-hoc signed and not notarized, so Gatekeeper may block the first launch. Open it either way:
    - **System Settings:** go to Privacy & Security, scroll to Security, choose **Open Anyway** for BitChord, then confirm **Open**.
    - **Terminal:**
@@ -86,17 +87,17 @@ Features that depend on external services, sources, audio routes or optional mod
      open "/Applications/BitChord.app"
      ```
 
-Later versions arrive through **Settings → Version & Updates**, with no need to download the DMG again.
-
 ### iPhone and iPad
 
-[Install with ESign Reborn or another signer](https://bagumamartin.github.io/BitChord/) · [Official source](https://bagumamartin.github.io/BitChord/source.json)
+1. Download the **unsigned IPA** (`BitChord-*-ios-unsigned.ipa`) from the [latest release](https://github.com/jamalhawkinsjr/bitchord/releases/latest).
+2. Sign and install the IPA using your preferred signer:
+   - **SideStore / AltStore:** Follow [SideStore setup](https://docs.sidestore.io/docs/installation/install), then open **My Apps → +** and choose the downloaded IPA. With a free Apple account, refresh before the 7-day expiry.
+   - **ESign / ESign Reborn / Feather:** Import the IPA, sign it with your certificate, and install.
+3. To update, sign and install the new IPA over the existing copy with the **same signing team and bundle ID** (`app.bitchord.BitChord`) to keep your data — do not uninstall first.
 
-1. Open the [BitChord installation guide](https://bagumamartin.github.io/BitChord/) on your phone. The IPA is the app file. Apple requires a signing app to authorize it before it can run.
-2. **Already set up with ESign Reborn?** Tap **Open IPA in ESign Reborn**, check that the download is from GitHub, then choose **Download & Sign** and confirm installation.
-3. **No signing app yet?** Use a computer for [SideStore setup](https://docs.sidestore.io/docs/installation/install) with your Apple account. Complete its first refresh. On your phone, download the **unsigned IPA** from this release’s Assets. In SideStore, open **My Apps**, tap **+** and choose the file in Downloads. With a free account, refresh before the seven days expire.
-
-To update, sign and install the new IPA over the old one with the same tool and identity. That keeps your data; don't delete the app first.
+> [!NOTE]
+> - **AirPlay & Dynamic Island:** Keep **Settings → Playback → Play Alongside Other Apps** turned **Off** (the default) so iOS keeps BitChord eligible as the system Now Playing player.
+> - **Tapping Dynamic Island / Lock Screen player with ESign:** If you sign with an **explicit (non-wildcard) Enterprise certificate** whose App ID matches ESign's own bundle ID, iOS may open ESign when tapping Dynamic Island or the Lock Screen player because MediaRemote launches the app matching the profile's `application-identifier`. Using a **wildcard certificate (`*`)** or **SideStore / AltStore** ensures tapping Dynamic Island opens BitChord directly.
 
 iCloud sync of lyrics choices and the shared sign-in only work in builds signed with your own team, with the iCloud Key-Value Store and iCloud Keychain capabilities enabled. Otherwise those features use storage on the device.
 
@@ -113,8 +114,8 @@ Builds currently require a Mac with Xcode and the Apple SDKs for the deployment 
 Clone the repository:
 
 ```sh
-git clone https://github.com/bagumamartin/BitChord.git
-cd BitChord
+git clone https://github.com/jamalhawkinsjr/bitchord.git
+cd bitchord
 ```
 
 The pinned upstream submodule is kept for source comparison and attribution; it is not a build dependency. Initialize it if you want the upstream source locally:
@@ -181,11 +182,13 @@ Optional [automatic addon renewal](ADDON_REFRESH.md) uses a renewal link supplie
 
 ## Contributing
 
-Bug reports, ideas and pull requests are welcome in [Issues](https://github.com/bagumamartin/BitChord/issues) and [Pull requests](https://github.com/bagumamartin/BitChord/pulls). Please describe the device, OS version and BitChord version and build (shown in **Settings → Version & Updates**).
+Bug reports, ideas and pull requests are welcome in [Issues](https://github.com/jamalhawkinsjr/bitchord/issues) and [Pull requests](https://github.com/jamalhawkinsjr/bitchord/pulls). Please describe the device, OS version and BitChord version and build (shown in **Settings → Version & Updates**).
 
 <div align="center">
 
-**Contributors to this port**
+**Contributors to this fork & Apple port**
+
+<a href="https://github.com/jamalhawkinsjr/bitchord/graphs/contributors"><img src="https://contrib.rocks/image?repo=jamalhawkinsjr/bitchord" alt="Contributors to this fork"></a>
 
 <a href="https://github.com/bagumamartin/BitChord/graphs/contributors"><img src="https://contrib.rocks/image?repo=bagumamartin/BitChord" alt="Contributors to BitChord for Apple"></a>
 

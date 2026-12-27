@@ -35,7 +35,8 @@ extension PlaybackController {
                 id: current.id, title: current.title, artist: current.artist,
                 duration: duration, artworkData: current.artworkData,
                 thumbnailUrl: current.thumbnailUrl,
-                isPlaying: newState == .playing, isExplicit: current.isExplicit
+                isPlaying: newState == .playing, isExplicit: current.isExplicit,
+                albumName: current.albumName
             )
         }
         widgetPublisher.publish(entry: current, isPlaying: newState == .playing,
@@ -133,7 +134,7 @@ extension PlaybackController {
                 id: entry.id, title: entry.title, artist: entry.artist,
                 duration: info.durationSeconds, artworkData: entry.artworkData,
                 thumbnailUrl: entry.thumbnailUrl, isPlaying: isPlaying, position: position,
-                isExplicit: entry.isExplicit
+                isExplicit: entry.isExplicit, albumName: entry.albumName
             )
             widgetPublisher.publish(entry: entry, isPlaying: isPlaying, canNext: canPlayNext, canPrevious: canPlayPrevious)
             engineLoadedId = entry.id

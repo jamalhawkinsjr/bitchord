@@ -20,7 +20,7 @@ extension PlaybackController {
             thumbnailUrl: entry.thumbnailUrl, position: position,
             canNext: playingIndex + 1 < queue.count || repeatMode == .all,
             canPrevious: true, canSeek: duration > 0,
-            isExplicit: entry.isExplicit
+            isExplicit: entry.isExplicit, albumName: entry.albumName
         )
     }
 
@@ -95,7 +95,7 @@ extension PlaybackController {
             id: entry.id, title: entry.title, artist: entry.artist,
             duration: info.durationSeconds, artworkData: entry.artworkData,
             thumbnailUrl: entry.thumbnailUrl, isPlaying: isPlaying, position: position,
-            isExplicit: entry.isExplicit
+            isExplicit: entry.isExplicit, albumName: entry.albumName
         )
         nowPlaying.playbackDidStart()
         widgetPublisher.publish(entry: entry, isPlaying: true,
@@ -147,7 +147,8 @@ extension PlaybackController {
             self.duration = Double(seconds)
             self.nowPlaying.update(id: current.id, title: current.title, artist: current.artist,
                 duration: self.duration, artworkData: current.artworkData, thumbnailUrl: current.thumbnailUrl,
-                isPlaying: self.isPlaying, position: self.position, isExplicit: current.isExplicit)
+                isPlaying: self.isPlaying, position: self.position, isExplicit: current.isExplicit,
+                albumName: current.albumName)
             self.nowPlaying.updateCommands(canNext: self.nextEntry != nil, canPrevious: true, canSeek: true)
             self.publishSmartWindow()
             await StreamFileCache.shared.storeDuration(seconds, at: info.source)

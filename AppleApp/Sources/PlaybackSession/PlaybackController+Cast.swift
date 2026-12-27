@@ -135,7 +135,7 @@ extension PlaybackController {
             id: entry.id, title: entry.title, artist: entry.artist,
             duration: duration, artworkData: entry.artworkData,
             thumbnailUrl: entry.thumbnailUrl, isPlaying: isPlaying, position: position,
-            isExplicit: entry.isExplicit
+            isExplicit: entry.isExplicit, albumName: entry.albumName
         )
         nowPlaying.updateCommands(canNext: canPlayNext, canPrevious: true, canSeek: duration > 0)
         widgetPublisher.publish(entry: entry, isPlaying: isPlaying, canNext: canPlayNext, canPrevious: playingIndex > 0)

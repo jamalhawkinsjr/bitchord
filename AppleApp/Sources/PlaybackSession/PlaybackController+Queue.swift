@@ -472,7 +472,7 @@ extension PlaybackController {
                 id: entry.id, title: entry.title, artist: entry.artist,
                 duration: duration, artworkData: entry.artworkData,
                 thumbnailUrl: entry.thumbnailUrl, isPlaying: false, position: position,
-                isExplicit: entry.isExplicit
+                isExplicit: entry.isExplicit, albumName: entry.albumName
             )
             widgetPublisher.publish(entry: entry, isPlaying: false,
                                     canNext: playingIndex + 1 < queue.count,
